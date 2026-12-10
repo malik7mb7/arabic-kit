@@ -1,0 +1,52 @@
+{
+  "name": "@malik7mb7/arabic-kit",
+  "version": "0.1.0",
+  "description": "Arabic text, money-in-words, Hijri dates, mobile numbers and IBANs for Jordan, the Levant and the Gulf. JavaScript and PHP.",
+  "keywords": [
+    "arabic",
+    "tafqeet",
+    "number-to-words",
+    "hijri",
+    "umm-al-qura",
+    "normalize",
+    "jordan",
+    "gulf",
+    "iban",
+    "phone",
+    "mcp"
+  ],
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "malik7mb7",
+  "homepage": "https://github.com/malik7mb7/arabic-kit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malik7mb7/arabic-kit.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./js/index.d.ts",
+      "default": "./js/index.js"
+    }
+  },
+  "types": "./js/index.d.ts",
+  "bin": {
+    "arabic-kit-mcp": "js/mcp.js"
+  },
+  "files": [
+    "js/*.js",
+    "js/index.d.ts",
+    "!js/*.test.js"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test && php php/tests/run.php",
+    "test:js": "node --test",
+    "test:php": "php php/tests/run.php",
+    "mcp": "node js/mcp.js",
+    "readme:check": "node scripts/readme-check.mjs README.md"
+  }
+}

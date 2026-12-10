@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.gif binary
+*.pdf binary
+
+# Keep the Composer (PHP) package small: these are not needed to use the PHP code.
+/js export-ignore
+/scripts export-ignore
+/tests export-ignore
+/.github export-ignore
+/package.json export-ignore

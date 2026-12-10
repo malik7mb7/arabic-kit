@@ -1,0 +1,39 @@
+{
+    "name": "malik7mb7/arabic-kit",
+    "description": "Arabic text, money-in-words, Hijri dates, mobile numbers and IBANs for Jordan, the Levant and the Gulf. JavaScript and PHP.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "arabic",
+        "tafqeet",
+        "number-to-words",
+        "hijri",
+        "umm-al-qura",
+        "normalize",
+        "jordan",
+        "gulf",
+        "iban",
+        "phone",
+        "mcp"
+    ],
+    "homepage": "https://github.com/malik7mb7/arabic-kit#readme",
+    "authors": [
+        {
+            "name": "malik7mb7",
+            "homepage": "https://malik7mb7.com/en/"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "ext-intl": "*",
+        "ext-mbstring": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "ArabicKit\\": "php/src/"
+        }
+    },
+    "scripts": {
+        "test": "php php/tests/run.php"
+    }
+}
