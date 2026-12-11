@@ -25,14 +25,14 @@ Most Arabic libraries focus on one country, usually Saudi Arabia, or on one lang
 | JavaScript | Node.js 22 or newer, or a modern browser. ES modules. TypeScript types included. |
 | PHP | PHP 8.1 or newer with the `intl` and `mbstring` extensions. |
 
-> **Status:** version 0.1.0. The packages are not published to npm or Packagist yet, and the npm name may still change before the first release.
+> **Status:** version 0.1.0. The packages are not on npm or Packagist yet, so the commands below install them from GitHub.
 
 ## Quick start
 
 ### JavaScript
 
 ```bash
-npm install @malik7mb7/arabic-kit
+npm install github:malik7mb7/arabic-kit#v0.1.0
 ```
 
 ```js
@@ -46,7 +46,8 @@ formatMobile("0791234567", { country: "JO" });      // "+962 79 123 4567"
 ### PHP
 
 ```bash
-composer require malik7mb7/arabic-kit
+composer config repositories.arabic-kit vcs https://github.com/malik7mb7/arabic-kit
+composer require malik7mb7/arabic-kit:^0.1
 ```
 
 ```php
