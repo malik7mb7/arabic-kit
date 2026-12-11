@@ -33,7 +33,7 @@ test("every group in cases.json has a runner", () => {
 for (const [name, list] of Object.entries(cases)) {
   test(`${name} (${list.length} cases)`, () => {
     for (const c of list) {
-      const label = `${name}(${JSON.stringify(c.in)}${c.currency ? ", " + c.currency : ""}${c.options ? ", " + JSON.stringify(c.options) : ""})`;
+      const label = `${name}(${JSON.stringify(c.in)}${c.currency ? ", " + JSON.stringify(c.currency) : ""}${c.options ? ", " + JSON.stringify(c.options) : ""})`;
       if (c.error) {
         assert.throws(() => runners[name](c), (e) => e.name === c.error, label);
       } else {

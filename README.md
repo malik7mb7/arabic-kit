@@ -14,7 +14,7 @@ Most Arabic libraries focus on one country, usually Saudi Arabia, or on one lang
 - **The region's currencies.** Dinars with 1,000 fils (JOD, KWD, BHD), the Omani rial with 1,000 baisa, the Saudi and Qatari rials, the UAE dirham, the Syrian and Lebanese lira, and the US dollar.
 - **Correct noun agreement.** دينار واحد، ديناران، ثلاثة دنانير، أحد عشر ديناراً، مائة دينار. Feminine nouns such as ليرة and هللة get feminine numbers.
 - **Cheque wording.** `only: true` wraps the amount in فقط ... لا غير.
-- **The same API in JavaScript and PHP.** Same function names, same option keys, same results. One shared file of 226 test cases ([tests/cases.json](tests/cases.json)) runs against both languages.
+- **The same API in JavaScript and PHP.** Same function names, same option keys, same results. One shared file of 253 test cases ([tests/cases.json](tests/cases.json)) runs against both languages.
 - **Small and dependency-free.** No runtime dependencies in either language.
 - **An MCP server** so AI coding agents can call the same functions.
 
@@ -113,7 +113,7 @@ Things to know:
   amountToWords("1.005", "USD");    // throws RangeError: USD has 2 decimal places
   ```
 
-- Arabic digits and separators are accepted: `"١٬٢٥٠٫٥٠٠"` works.
+- Arabic digits and separators are accepted: `"١٬٢٥٠٫٥٠٠"` works. Spaces and the invisible direction marks that Arabic apps add around numbers are ignored.
 - Negative amounts and amounts above 999,999,999,999 throw.
 - `currency` is a code (upper or lower case) or your own currency object:
 
@@ -126,7 +126,7 @@ const EGP = {
 amountToWords("25", EGP); // "خمسة وعشرون جنيهاً"
 ```
 
-A custom currency's `decimals` must be a whole number from 0 to 6 (default 0). When `decimals` is above 0, the currency needs a `subunit`. In PHP, pass the same keys as an associative array.
+A custom currency's `decimals` must be a whole number from 0 to 6 (default 0). When `decimals` is above 0, the currency needs a `subunit`. Each noun needs `singular`, `dual`, `plural` and `accusative` as text, and `gender` as `"m"` or `"f"`. In PHP, pass the same keys as an associative array.
 
 ### Currencies
 
@@ -236,14 +236,14 @@ How the input is read:
 - A `"YYYY-MM-DD"` string is that calendar date. The time zone does not matter. **Use this form when you need an exact day.**
 - A `Date` or a timestamp in milliseconds (JavaScript) is a moment in time. It is read in `options.timeZone`, which defaults to UTC.
 - In PHP, a timestamp is also in milliseconds and defaults to UTC. A `DateTimeInterface` is read in its own time zone, unless you pass `timeZone`.
-- For a moment in time, the result depends on the time-zone data in the runtime's ICU. For example, PHP builds with ICU older than 72 still put `Asia/Amman` at UTC+2.
+- For a moment in time, the day comes from the runtime's time-zone data: ICU in JavaScript, and PHP's own time-zone database in PHP. Keep both up to date. PHP also accepts offset zones such as `"+03:00"` and abbreviations such as `"EST"`.
 - Only Hijri years 1300 to 1600 (about 1882 to 2174 CE) are supported. Dates outside that range throw `RangeError` (PHP: `\ValueError`).
 
 The month names are in `HIJRI_MONTHS` (JavaScript) and `Hijri::MONTHS` (PHP).
 
 ### Mobile numbers
 
-`parseMobile`, `isValidMobile` and `formatMobile` read numbers in local, `+CC` and `00CC` forms, with spaces, dashes and Arabic digits.
+`parseMobile`, `isValidMobile` and `formatMobile` read numbers in local, `+CC` and `00CC` forms, with spaces, dashes, Arabic digits and the invisible direction marks that Arabic apps add around numbers.
 
 ```js
 import { parseMobile, isValidMobile, formatMobile } from "@malik7mb7/arabic-kit";
@@ -292,7 +292,7 @@ Lebanese 8-digit mobile numbers are written without a leading 0 (`71 123 456`). 
 
 ### IBAN
 
-`parseIban`, `isValidIban` and `formatIban` check the format, the mod-97 check digits and the exact length for the country.
+`parseIban`, `isValidIban` and `formatIban` check the format, the mod-97 check digits and the exact length for the country. Spaces, dashes, Arabic digits and invisible direction marks in the input are ignored.
 
 ```js
 import { parseIban, isValidIban, formatIban } from "@malik7mb7/arabic-kit";
@@ -314,8 +314,8 @@ Exact lengths are known for the countries in `IBAN_LENGTHS` (JavaScript) and `Ib
 
 | Problem | JavaScript | PHP |
 |---|---|---|
-| Wrong input type or format, for example `numberToWords(1.5)`, `toHijri("10/12/2026")` or a custom currency without a `subunit` | `TypeError` | `\TypeError` |
-| Out of range, unknown currency or country, too many decimals in a string, a date that does not exist, a Hijri year outside 1300 to 1600 | `RangeError` | `\ValueError` |
+| Wrong input type or format, for example `numberToWords(1.5)`, `toHijri("10/12/2026")` or a custom currency without a `subunit` or a noun form | `TypeError` | `\TypeError` |
+| Out of range, unknown currency or country, too many decimals in a string, a date that does not exist, a Hijri year outside 1300 to 1600, an unknown time zone | `RangeError` | `\ValueError` |
 | Invalid mobile number or IBAN | returns `null` or `false` | returns `null` or `false` |
 
 ## MCP server

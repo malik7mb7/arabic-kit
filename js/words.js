@@ -1,9 +1,12 @@
 // Numbers and money amounts in Arabic words (tafqeet).
 
 import { CURRENCIES } from "./currencies.js";
-import { toLatinDigits } from "./text.js";
+import { toLatinDigits, SPACE_CHARS, BIDI_MARKS } from "./text.js";
 
 const MAX = 999_999_999_999;
+
+// Thousands separators (, and ٬), spaces and invisible direction marks inside a number written as text.
+const SEPARATORS = new RegExp(`[,٬${SPACE_CHARS}${BIDI_MARKS}]`, "g");
 
 // Index = number. "m" counts a masculine noun, "f" a feminine noun.
 const UNITS = {
@@ -84,7 +87,7 @@ function construct(words) {
 function checkInteger(n) {
   if (typeof n === "bigint") n = Number(n);
   if (typeof n === "string") {
-    const s = toLatinDigits(n).replace(/[,\s٬]/g, "");
+    const s = toLatinDigits(n).replace(SEPARATORS, "");
     if (!/^\d+$/.test(s)) throw new TypeError(`Not a whole number: ${n}`);
     n = Number(s);
   }
@@ -139,6 +142,17 @@ function countNoun(n, noun, hundred) {
   return `${construct(words)} ${noun.singular}`;
 }
 
+const NOUN_FORMS = ["singular", "dual", "plural", "accusative"];
+
+// A custom currency noun needs every form as text, and gender "m" or "f".
+function checkNoun(noun, name) {
+  if (!noun || typeof noun !== "object") throw new TypeError(`${name} must be an object`);
+  for (const form of NOUN_FORMS) {
+    if (typeof noun[form] !== "string" || noun[form] === "") throw new TypeError(`${name}.${form} must be a non-empty string`);
+  }
+  if (noun.gender !== "m" && noun.gender !== "f") throw new TypeError(`${name}.gender must be "m" or "f"`);
+}
+
 function resolveCurrency(currency) {
   if (typeof currency === "string") {
     const c = CURRENCIES[currency.toUpperCase()];
@@ -149,6 +163,8 @@ function resolveCurrency(currency) {
     const c = { decimals: 0, ...currency };
     if (!Number.isInteger(c.decimals) || c.decimals < 0 || c.decimals > 6) throw new TypeError("decimals must be a whole number from 0 to 6");
     if (c.decimals > 0 && !c.subunit) throw new TypeError("A currency with decimals needs a subunit");
+    checkNoun(c.unit, "unit");
+    if (c.decimals > 0) checkNoun(c.subunit, "subunit");
     return c;
   }
   throw new TypeError("currency must be a code such as \"JOD\" or a currency object");
@@ -180,7 +196,7 @@ function splitAmount(amount, decimals) {
   const isNumber = typeof amount === "number";
   if (isNumber) s = numberText(amount);
   else if (typeof amount === "bigint") s = amount.toString();
-  else if (typeof amount === "string") s = toLatinDigits(amount).replace(/[,\s٬]/g, "").replace("٫", ".");
+  else if (typeof amount === "string") s = toLatinDigits(amount).replace(SEPARATORS, "").replace("٫", ".");
   else throw new TypeError(`Not an amount: ${amount}`);
   const m = /^(-?)(\d+)(?:\.(\d*))?$/.exec(s);
   if (!m) throw new TypeError(`Not an amount: ${amount}`);

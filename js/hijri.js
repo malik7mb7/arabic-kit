@@ -26,8 +26,10 @@ function toMoment(date, timeZone) {
   if (typeof date === "string") {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
     if (!m) throw new TypeError(`Date must be "YYYY-MM-DD": ${date}`);
-    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
-    if (d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) throw new RangeError(`No such date: ${date}`);
+    // setUTCFullYear, because Date.UTC reads the years 0-99 as 1900-1999.
+    const d = new Date(0);
+    d.setUTCFullYear(+m[1], +m[2] - 1, +m[3]);
+    if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) throw new RangeError(`No such date: ${date}`);
     return { d, timeZone: "UTC" };
   }
   const d = date instanceof Date ? date : new Date(date);

@@ -1,6 +1,8 @@
 // IBAN checks (ISO 13616 mod-97) with exact lengths for the region.
 
-import { toLatinDigits } from "./text.js";
+import { toLatinDigits, SPACE_CHARS, BIDI_MARKS } from "./text.js";
+
+const SEPARATORS = new RegExp(`[${SPACE_CHARS}${BIDI_MARKS}\\-]`, "g");
 
 export const IBAN_LENGTHS = Object.freeze({
   JO: 30, PS: 29, LB: 28, SA: 24, AE: 23, KW: 30, QA: 29, BH: 22, OM: 23,
@@ -8,7 +10,7 @@ export const IBAN_LENGTHS = Object.freeze({
 });
 
 function clean(input) {
-  return toLatinDigits(String(input)).replace(/[\s\-\u00A0\u200E\u200F]/g, "").toUpperCase();
+  return toLatinDigits(String(input)).replace(SEPARATORS, "").toUpperCase();
 }
 
 function mod97(text) {
@@ -21,7 +23,7 @@ function mod97(text) {
 }
 
 /**
- * Read an IBAN (spaces, dashes and Arabic digits allowed).
+ * Read an IBAN (spaces, dashes, Arabic digits and invisible direction marks allowed).
  * Returns { country, checkDigits, bban, iban } or null when it is not valid.
  * Countries not in IBAN_LENGTHS are checked for format and check digits only.
  */

@@ -3,6 +3,11 @@
 const DIACRITICS = /[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]/g;
 const TATWEEL = /\u0640/g;
 const PRESENTATION_FORMS = /[\uFB50-\uFDFF\uFE70-\uFEFF]+/g;
+// Whitespace: exactly the characters of JavaScript's \s, written out so that PHP uses the same set.
+export const SPACE_CHARS = "\\t\\n\\v\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF";
+// Invisible direction marks that Arabic apps put around numbers (ALM, LRM, RLM, embeddings, overrides, isolates).
+export const BIDI_MARKS = "\\u061C\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069";
+const SPACES = new RegExp(`[${SPACE_CHARS}]+`, "g");
 const ARABIC_INDIC = "٠١٢٣٤٥٦٧٨٩";
 const PERSIAN = "۰۱۲۳۴۵۶۷۸۹";
 
@@ -59,7 +64,7 @@ export function normalize(text, options = {}) {
   if (o.hamza) s = s.replace(/ؤ/g, "و").replace(/ئ/g, "ي");
   if (o.digits === "latin") s = toLatinDigits(s);
   else if (o.digits === "arabic") s = toArabicDigits(toLatinDigits(s));
-  if (o.whitespace) s = s.replace(/\s+/g, " ").trim();
+  if (o.whitespace) s = s.replace(SPACES, " ").trim();
   return s;
 }
 
@@ -74,7 +79,16 @@ export function compare(a, b) {
   collator ??= new Intl.Collator("ar", { sensitivity: "base", numeric: true });
   const primary = collator.compare(searchKey(a), searchKey(b));
   if (primary !== 0) return primary;
-  const x = String(a);
-  const y = String(b);
-  return x < y ? -1 : x > y ? 1 : 0;
+  return codePointOrder(String(a), String(b));
+}
+
+// Tie-break by Unicode code points, the same order as PHP's strcmp on UTF-8.
+function codePointOrder(x, y) {
+  const a = [...x];
+  const b = [...y];
+  for (let i = 0; i < a.length && i < b.length; i++) {
+    const d = a[i].codePointAt(0) - b[i].codePointAt(0);
+    if (d !== 0) return d < 0 ? -1 : 1;
+  }
+  return a.length === b.length ? 0 : a.length < b.length ? -1 : 1;
 }

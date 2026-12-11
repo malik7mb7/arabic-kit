@@ -132,7 +132,8 @@ export function handle(message) {
   if (Array.isArray(message)) {
     // A batch (allowed in protocol version 2025-03-26).
     if (message.length === 0) return error(null, -32600, "Invalid request");
-    const replies = message.map(handle).filter(Boolean);
+    // A batch inside a batch is not allowed.
+    const replies = message.map((m) => (Array.isArray(m) ? error(null, -32600, "Invalid request") : handle(m))).filter(Boolean);
     return replies.length ? replies : null;
   }
   if (!message || typeof message !== "object" || message.jsonrpc !== "2.0") {

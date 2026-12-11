@@ -75,6 +75,8 @@ test("MCP: initialize, list and call tools", () => {
   assert.equal(handle({ jsonrpc: "2.0", id: 9, result: {} }), null);
   const batch = handle([{ jsonrpc: "2.0", id: 10, method: "ping" }, { jsonrpc: "2.0", method: "notifications/initialized" }]);
   assert.deepEqual(batch, [{ jsonrpc: "2.0", id: 10, result: {} }]);
+  // A batch inside a batch is an invalid request, not a nested reply.
+  assert.deepEqual(handle([[{ jsonrpc: "2.0", id: 11, method: "ping" }]]), [{ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid request" } }]);
   assert.equal(call("number_to_words", null).isError, true);
   assert.equal(call("number_to_words", [1]).isError, true);
 });

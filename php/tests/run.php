@@ -56,7 +56,7 @@ foreach ($cases as $name => $list) {
         continue;
     }
     foreach ($list as $c) {
-        $label = $name . '(' . json_encode($c['in'], JSON_UNESCAPED_UNICODE) . (isset($c['currency']) ? ', ' . $c['currency'] : '')
+        $label = $name . '(' . json_encode($c['in'], JSON_UNESCAPED_UNICODE) . (isset($c['currency']) ? ', ' . json_encode($c['currency'], JSON_UNESCAPED_UNICODE) : '')
             . (isset($c['options']) ? ', ' . json_encode($c['options'], JSON_UNESCAPED_UNICODE) : '') . ')';
         try {
             $got = $runners[$name]($c);
@@ -79,6 +79,26 @@ foreach ($cases as $name => $list) {
         }
     }
 }
+
+// PHP-only behaviour that cases.json cannot describe.
+$check = static function (string $label, bool $ok) use (&$pass, &$fail): void {
+    if ($ok) {
+        $pass++;
+    } else {
+        echo "FAIL $label\n";
+        $fail++;
+    }
+};
+// A DateTime with an offset time zone (as parsed from "...+03:00") is read in that zone; ICU does not know "+03:00".
+$check('toHijri(DateTime +03:00)', Arabic::toHijri(new \DateTimeImmutable('2026-12-09T23:30:00+03:00'))['day'] === 29);
+// 22:30 on 9 Dec at UTC-5 is already 10 Dec (1 Rajab) in UTC, but still 9 Dec (29 Jumada II) in its own zone.
+$check('toHijri(DateTime -05:00)', Arabic::toHijri(new \DateTimeImmutable('2026-12-09T22:30:00-05:00'))['day'] === 29);
+$check('toHijri(DateTime EST)', Arabic::toHijri(new \DateTimeImmutable('2026-12-09 22:30:00 EST'))['day'] === 29);
+$check('toHijri(DateTime Asia/Amman)', Arabic::toHijri(new \DateTimeImmutable('2026-12-10 00:30:00', new \DateTimeZone('Asia/Amman')))['day'] === 1);
+$check('toHijri(timeZone "+03:00")', Arabic::toHijri(1_796_859_000_000, ['timeZone' => '+03:00'])['day'] === 1); // 23:30 UTC on 9 Dec
+// Text that is not valid UTF-8 is not a mobile number or an IBAN.
+$check('parseMobile(invalid UTF-8)', Arabic::parseMobile("\xff0791234567", ['country' => 'JO']) === null);
+$check('parseIban(invalid UTF-8)', Arabic::parseIban("\xffJO94CBJO0010000000000131000302") === null);
 
 echo "PHP cases: $pass passed, $fail failed\n";
 exit($fail ? 1 : 0);

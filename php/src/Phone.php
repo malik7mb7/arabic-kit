@@ -45,7 +45,11 @@ final class Phone
     public static function parseMobile(string $input, array $options = []): ?array
     {
         $fallback = self::countryOption($options['country'] ?? null);
-        $s = preg_replace('/[\s\-().\x{00A0}\x{200E}\x{200F}\x{202A}-\x{202E}]/u', '', Text::toLatinDigits($input));
+        // Spaces, direction marks and the usual separators: 079-123 4567, (079) 1234567, 079.123.4567.
+        $s = preg_replace('/[' . Text::SPACE_CHARS . Text::BIDI_MARKS . '\-().]/u', '', Text::toLatinDigits($input));
+        if ($s === null) {
+            return null; // not valid UTF-8
+        }
         $international = false;
         if (str_starts_with($s, '+')) {
             $s = substr($s, 1);

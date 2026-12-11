@@ -28,6 +28,9 @@ final class Words
         2 => ['singular' => 'مليون', 'dual' => 'مليونان', 'plural' => 'ملايين', 'accusative' => 'مليوناً'],
         3 => ['singular' => 'مليار', 'dual' => 'ملياران', 'plural' => 'مليارات', 'accusative' => 'ملياراً'],
     ];
+    // Thousands separators (, and ٬), spaces and invisible direction marks inside a number written as text.
+    private const SEPARATORS = '/[,٬' . Text::SPACE_CHARS . Text::BIDI_MARKS . ']/u';
+    private const NOUN_FORMS = ['singular', 'dual', 'plural', 'accusative'];
     private const CONSTRUCT = [
         'مائتان' => 'مائتا', 'مئتان' => 'مئتا',
         'ألفان' => 'ألفا', 'مليونان' => 'مليونا', 'ملياران' => 'مليارا',
@@ -104,7 +107,7 @@ final class Words
     private static function checkInteger(mixed $n): int
     {
         if (is_string($n)) {
-            $s = preg_replace('/[,\s٬]/u', '', Text::toLatinDigits($n));
+            $s = (string) preg_replace(self::SEPARATORS, '', Text::toLatinDigits($n));
             if (!preg_match('/^\d+$/', $s)) {
                 throw new \TypeError("Not a whole number: $n");
             }
@@ -193,6 +196,22 @@ final class Words
         return self::construct($words) . ' ' . $noun['singular'];
     }
 
+    /** A custom currency noun needs every form as text, and gender "m" or "f". */
+    private static function checkNoun(mixed $noun, string $name): void
+    {
+        if (!is_array($noun)) {
+            throw new \TypeError("$name must be an array");
+        }
+        foreach (self::NOUN_FORMS as $form) {
+            if (!isset($noun[$form]) || !is_string($noun[$form]) || $noun[$form] === '') {
+                throw new \TypeError("$name.$form must be a non-empty string");
+            }
+        }
+        if (($noun['gender'] ?? null) !== 'm' && ($noun['gender'] ?? null) !== 'f') {
+            throw new \TypeError("$name.gender must be \"m\" or \"f\"");
+        }
+    }
+
     /** @return array<string, mixed> */
     private static function resolveCurrency(string|array $currency): array
     {
@@ -211,6 +230,10 @@ final class Words
             }
             if ($c['decimals'] > 0 && !isset($c['subunit'])) {
                 throw new \TypeError('A currency with decimals needs a subunit');
+            }
+            self::checkNoun($c['unit'], 'unit');
+            if ($c['decimals'] > 0) {
+                self::checkNoun($c['subunit'], 'subunit');
             }
             return $c;
         }
@@ -255,7 +278,7 @@ final class Words
         } elseif (is_int($amount)) {
             $s = (string) $amount;
         } else {
-            $s = str_replace('٫', '.', preg_replace('/[,\s٬]/u', '', Text::toLatinDigits($amount)));
+            $s = str_replace('٫', '.', (string) preg_replace(self::SEPARATORS, '', Text::toLatinDigits($amount)));
         }
         if (!preg_match('/^(-?)(\d+)(?:\.(\d*))?$/', $s, $m)) {
             throw new \TypeError("Not an amount: $amount");

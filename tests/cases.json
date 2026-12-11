@@ -66,6 +66,18 @@
   {
    "in": "",
    "out": ""
+  },
+  {
+   "in": "a\u0085b",
+   "out": "a\u0085b"
+  },
+  {
+   "in": "a\u180Eb",
+   "out": "a\u180Eb"
+  },
+  {
+   "in": "\uFEFFa\u3000b\u2028",
+   "out": "a b"
   }
  ],
  "removeDiacritics": [
@@ -145,6 +157,28 @@
     "ملف 1",
     "ملف 2",
     "ملف 10"
+   ]
+  },
+  {
+   "in": [
+    "1",
+    "01"
+   ],
+   "out": [
+    "01",
+    "1"
+   ]
+  },
+  {
+   "in": [
+    "ملف 1",
+    "ملف 01",
+    "مِلَف 1"
+   ],
+   "out": [
+    "ملف 01",
+    "ملف 1",
+    "مِلَف 1"
    ]
   }
  ],
@@ -401,6 +435,10 @@
   {
    "in": 1002000,
    "out": "مليون وألفان"
+  },
+  {
+   "in": "\u200F١٢٣\u200E",
+   "out": "مائة وثلاثة وعشرون"
   }
  ],
  "amountToWords": [
@@ -678,6 +716,78 @@
    "in": "-0",
    "currency": "JOD",
    "out": "صفر دينار"
+  },
+  {
+   "in": "\u061C١٬٢٥٠٫٥٠٠\u200F",
+   "currency": "JOD",
+   "out": "ألف ومائتان وخمسون ديناراً وخمسمائة فلس"
+  },
+  {
+   "in": "\u20661\u202F000\u2069",
+   "currency": "JOD",
+   "out": "ألف دينار"
+  },
+  {
+   "in": "1\uFEFF000",
+   "currency": "JOD",
+   "out": "ألف دينار"
+  },
+  {
+   "in": "1\u0085000",
+   "currency": "JOD",
+   "error": "TypeError"
+  },
+  {
+   "in": "3",
+   "currency": {
+    "unit": {
+     "singular": "جنيه",
+     "dual": "جنيهان",
+     "plural": "جنيهات",
+     "accusative": "جنيهاً",
+     "gender": "m"
+    }
+   },
+   "out": "ثلاثة جنيهات"
+  },
+  {
+   "in": "3",
+   "currency": {
+    "unit": {
+     "singular": "جنيه",
+     "dual": "جنيهان",
+     "plural": "جنيهات",
+     "accusative": "جنيهاً"
+    }
+   },
+   "error": "TypeError"
+  },
+  {
+   "in": "2",
+   "currency": {
+    "unit": {
+     "singular": "جنيه"
+    }
+   },
+   "error": "TypeError"
+  },
+  {
+   "in": "1.5",
+   "currency": {
+    "decimals": 1,
+    "unit": {
+     "singular": "جنيه",
+     "dual": "جنيهان",
+     "plural": "جنيهات",
+     "accusative": "جنيهاً",
+     "gender": "m"
+    },
+    "subunit": {
+     "singular": "قرش",
+     "gender": "m"
+    }
+   },
+   "error": "TypeError"
   }
  ],
  "toHijri": [
@@ -750,6 +860,21 @@
     "day": 29,
     "monthName": "شعبان"
    }
+  },
+  {
+   "in": "0050-01-01",
+   "error": "RangeError"
+  },
+  {
+   "in": "0099-12-31",
+   "error": "RangeError"
+  },
+  {
+   "in": 0,
+   "options": {
+    "timeZone": "Bad/Zone"
+   },
+   "error": "RangeError"
   }
  ],
  "formatHijri": [
@@ -880,6 +1005,61 @@
     "nationalNumber": "791234567",
     "e164": "+962791234567"
    }
+  },
+  {
+   "in": "\u2066+962 79 123 4567\u2069",
+   "out": {
+    "country": "JO",
+    "nationalNumber": "791234567",
+    "e164": "+962791234567"
+   }
+  },
+  {
+   "in": "\u061C0791234567",
+   "options": {
+    "country": "JO"
+   },
+   "out": {
+    "country": "JO",
+    "nationalNumber": "791234567",
+    "e164": "+962791234567"
+   }
+  },
+  {
+   "in": "\u202B079\u202F123\u20094567\u202C",
+   "options": {
+    "country": "JO"
+   },
+   "out": {
+    "country": "JO",
+    "nationalNumber": "791234567",
+    "e164": "+962791234567"
+   }
+  },
+  {
+   "in": "079\uFEFF1234567",
+   "options": {
+    "country": "JO"
+   },
+   "out": {
+    "country": "JO",
+    "nationalNumber": "791234567",
+    "e164": "+962791234567"
+   }
+  },
+  {
+   "in": "079\u00851234567",
+   "options": {
+    "country": "JO"
+   },
+   "out": null
+  },
+  {
+   "in": "079\u180E1234567",
+   "options": {
+    "country": "JO"
+   },
+   "out": null
   }
  ],
  "isValidMobile": [
@@ -1225,6 +1405,22 @@
   {
    "in": "GB98WEST12345600000035",
    "out": true
+  },
+  {
+   "in": "\u202AJO94CBJO0010000000000131000302\u202C",
+   "out": true
+  },
+  {
+   "in": "\u2066JO94 CBJO 0010 0000 0000 0131 0003 02\u2069",
+   "out": true
+  },
+  {
+   "in": "\u061CJO94\u202FCBJO\u200E0010000000000131000302",
+   "out": true
+  },
+  {
+   "in": "JO94\u0085CBJO0010000000000131000302",
+   "out": false
   }
  ],
  "formatIban": [

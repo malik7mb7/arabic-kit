@@ -1,7 +1,10 @@
 // Mobile numbers for Jordan, the Levant and the Gulf.
 // Patterns describe mobile ranges in use in 2026; operators add new ranges from time to time.
 
-import { toLatinDigits } from "./text.js";
+import { toLatinDigits, SPACE_CHARS, BIDI_MARKS } from "./text.js";
+
+// Spaces, direction marks and the usual separators: 079-123 4567, (079) 1234567, 079.123.4567.
+const SEPARATORS = new RegExp(`[${SPACE_CHARS}${BIDI_MARKS}\\-().]`, "g");
 
 const COUNTRIES = Object.freeze({
   JO: { code: "962", trunk: true, mobile: /^7[789]\d{7}$/ },
@@ -26,7 +29,7 @@ function countryOption(country) {
 }
 
 function clean(input) {
-  return toLatinDigits(String(input)).replace(/[\s\-().\u00A0\u200E\u200F\u202A-\u202E]/g, "");
+  return toLatinDigits(String(input)).replace(SEPARATORS, "");
 }
 
 /**

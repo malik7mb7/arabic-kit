@@ -27,7 +27,11 @@ final class Iban
     /** @return array{country: string, checkDigits: string, bban: string, iban: string}|null */
     public static function parseIban(string $input): ?array
     {
-        $s = strtoupper(preg_replace('/[\s\-\x{00A0}\x{200E}\x{200F}]/u', '', Text::toLatinDigits($input)));
+        $s = preg_replace('/[' . Text::SPACE_CHARS . Text::BIDI_MARKS . '\-]/u', '', Text::toLatinDigits($input));
+        if ($s === null) {
+            return null; // not valid UTF-8
+        }
+        $s = strtoupper($s);
         if (!preg_match('/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/', $s)) {
             return null;
         }
