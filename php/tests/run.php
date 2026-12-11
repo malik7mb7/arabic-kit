@@ -100,5 +100,12 @@ $check('toHijri(timeZone "+03:00")', Arabic::toHijri(1_796_859_000_000, ['timeZo
 $check('parseMobile(invalid UTF-8)', Arabic::parseMobile("\xff0791234567", ['country' => 'JO']) === null);
 $check('parseIban(invalid UTF-8)', Arabic::parseIban("\xffJO94CBJO0010000000000131000302") === null);
 
+// amountToWords on a float must not depend on the server's serialize_precision (some hosts set 17).
+$precision = ini_get('serialize_precision');
+ini_set('serialize_precision', '17');
+$check('amountToWords(1.005) with serialize_precision=17', Arabic::amountToWords(1.005, 'USD') === 'دولار واحد وسنت واحد');
+$check('serialize_precision restored', ini_get('serialize_precision') === '17');
+ini_set('serialize_precision', (string) $precision);
+
 echo "PHP cases: $pass passed, $fail failed\n";
 exit($fail ? 1 : 0);

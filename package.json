@@ -1,6 +1,6 @@
 {
   "name": "@malik7mb7/arabic-kit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Arabic text, money-in-words, Hijri dates, mobile numbers and IBANs for Jordan, the Levant and the Gulf. JavaScript and PHP.",
   "keywords": [
     "arabic",

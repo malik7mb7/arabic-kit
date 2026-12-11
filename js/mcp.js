@@ -169,6 +169,8 @@ export function handle(message) {
       try {
         const args = params.arguments ?? {};
         if (typeof args !== "object" || Array.isArray(args)) throw new TypeError("arguments must be an object");
+        const missing = (tool.inputSchema.required ?? []).filter((k) => args[k] === undefined || args[k] === null);
+        if (missing.length) throw new TypeError(`Missing argument: ${missing.join(", ")}`);
         const value = tool.run(args);
         const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
         return result(id, { content: [{ type: "text", text }], isError: false });

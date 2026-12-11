@@ -11,4 +11,6 @@
 # js/ and package.json stay in, because `npm install github:...` uses the same archive.
 /scripts export-ignore
 /tests export-ignore
+/js/*.test.js export-ignore
+/php/tests export-ignore
 /.github export-ignore

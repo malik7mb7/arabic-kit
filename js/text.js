@@ -24,19 +24,27 @@ const DEFAULTS = {
   whitespace: true,
 };
 
+// The text functions take text. A number is written as text; undefined, null and objects
+// are a mistake by the caller and throw, as the PHP version does.
+function asText(text) {
+  if (typeof text === "string") return text;
+  if (typeof text === "number" || typeof text === "bigint") return String(text);
+  throw new TypeError(`Expected text, got ${text === null ? "null" : typeof text}`);
+}
+
 /** Remove harakat, tanween, shadda, sukun, the dagger alef and Quranic marks. */
 export function removeDiacritics(text) {
-  return String(text).replace(DIACRITICS, "");
+  return asText(text).replace(DIACRITICS, "");
 }
 
 /** Remove the tatweel (kashida) stretching character. */
 export function removeTatweel(text) {
-  return String(text).replace(TATWEEL, "");
+  return asText(text).replace(TATWEEL, "");
 }
 
 /** Arabic-Indic (٠-٩) and Persian (۰-۹) digits to 0-9. Other characters stay as they are. */
 export function toLatinDigits(text) {
-  return String(text).replace(/[٠-٩۰-۹]/g, (d) => {
+  return asText(text).replace(/[٠-٩۰-۹]/g, (d) => {
     const i = ARABIC_INDIC.indexOf(d);
     return String(i >= 0 ? i : PERSIAN.indexOf(d));
   });
@@ -44,7 +52,7 @@ export function toLatinDigits(text) {
 
 /** 0-9 to Arabic-Indic digits (٠-٩). */
 export function toArabicDigits(text) {
-  return String(text).replace(/[0-9]/g, (d) => ARABIC_INDIC[d]);
+  return asText(text).replace(/[0-9]/g, (d) => ARABIC_INDIC[d]);
 }
 
 /**
@@ -53,7 +61,7 @@ export function toArabicDigits(text) {
  */
 export function normalize(text, options = {}) {
   const o = { ...DEFAULTS, ...options };
-  let s = String(text);
+  let s = asText(text);
   if (o.presentationForms) s = s.replace(PRESENTATION_FORMS, (m) => m.normalize("NFKC"));
   if (o.diacritics) s = removeDiacritics(s);
   if (o.tatweel) s = removeTatweel(s);
@@ -79,7 +87,7 @@ export function compare(a, b) {
   collator ??= new Intl.Collator("ar", { sensitivity: "base", numeric: true });
   const primary = collator.compare(searchKey(a), searchKey(b));
   if (primary !== 0) return primary;
-  return codePointOrder(String(a), String(b));
+  return codePointOrder(asText(a), asText(b));
 }
 
 // Tie-break by Unicode code points, the same order as PHP's strcmp on UTF-8.

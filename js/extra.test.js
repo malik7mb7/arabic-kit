@@ -102,3 +102,16 @@ test("MCP server answers over stdio", async () => {
   assert.equal(JSON.parse(lines[0]).error.code, -32700);
   assert.deepEqual(JSON.parse(lines[1]), { jsonrpc: "2.0", id: 1, result: {} });
 });
+
+test("text functions reject a missing argument instead of returning \"undefined\"", () => {
+  assert.throws(() => kit.normalize(undefined), TypeError);
+  assert.throws(() => kit.searchKey(null), TypeError);
+  assert.throws(() => kit.removeDiacritics({}), TypeError);
+  assert.equal(kit.toArabicDigits(12), "١٢");
+});
+
+test("MCP: a call without a required argument is an error", () => {
+  const res = handle({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "normalize_arabic", arguments: {} } }).result;
+  assert.equal(res.isError, true);
+  assert.match(res.content[0].text, /Missing argument: text/);
+});

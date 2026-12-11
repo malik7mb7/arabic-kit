@@ -14,7 +14,7 @@ Most Arabic libraries focus on one country, usually Saudi Arabia, or on one lang
 - **The region's currencies.** Dinars with 1,000 fils (JOD, KWD, BHD), the Omani rial with 1,000 baisa, the Saudi and Qatari rials, the UAE dirham, the Syrian and Lebanese lira, and the US dollar.
 - **Correct noun agreement.** دينار واحد، ديناران، ثلاثة دنانير، أحد عشر ديناراً، مائة دينار. Feminine nouns such as ليرة and هللة get feminine numbers.
 - **Cheque wording.** `only: true` wraps the amount in فقط ... لا غير.
-- **The same API in JavaScript and PHP.** Same function names, same option keys, same results. One shared file of 253 test cases ([tests/cases.json](tests/cases.json)) runs against both languages.
+- **The same API in JavaScript and PHP.** Same function names, same option keys, same results. One shared file of 267 test cases ([tests/cases.json](tests/cases.json)) runs against both languages.
 - **Small and dependency-free.** No runtime dependencies in either language.
 - **An MCP server** so AI coding agents can call the same functions.
 
@@ -25,14 +25,14 @@ Most Arabic libraries focus on one country, usually Saudi Arabia, or on one lang
 | JavaScript | Node.js 22 or newer, or a modern browser. ES modules. TypeScript types included. |
 | PHP | PHP 8.1 or newer with the `intl` and `mbstring` extensions. |
 
-> **Status:** version 0.1.1. The packages are not on npm or Packagist yet, so the commands below install them from GitHub.
+> **Status:** version 0.1.2. The packages are not on npm or Packagist yet, so the commands below install them from GitHub.
 
 ## Quick start
 
 ### JavaScript
 
 ```bash
-npm install github:malik7mb7/arabic-kit#v0.1.1
+npm install github:malik7mb7/arabic-kit#v0.1.2
 ```
 
 ```js
@@ -98,6 +98,8 @@ How the counted noun is chosen:
 
 Numbers such as 101 and 102 keep the number before the noun (مائة وواحد دينار), which is the form used on cheques.
 
+Thousands, millions and billions are counted in the formal way: 101,000 is «مائة ألف وألف» and 102,000 is «مائة ألف وألفان», not «مائة وواحد ألف».
+
 | Option | Values | Default | What it does |
 |---|---|---|---|
 | `only` | `true`, `false` | `false` | Wraps the result in فقط ... لا غير. Only the value `true` turns it on. |
@@ -114,7 +116,7 @@ Things to know:
   amountToWords("1.005", "USD");    // throws RangeError: USD has 2 decimal places
   ```
 
-- Arabic digits and separators are accepted: `"١٬٢٥٠٫٥٠٠"` works. Spaces and the invisible direction marks that Arabic apps add around numbers are ignored.
+- Arabic digits and separators are accepted: `"١٬٢٥٠٫٥٠٠"` works. Thousands separators (`,`, `٬` or a space) are accepted only between groups of three digits, so `"1,250.500"` works but a decimal comma such as `"1,5"` or `"12,50"` throws `TypeError` instead of being read as 15 or 1,250. Write decimals with `.` or `٫`. The invisible direction marks that Arabic apps add around numbers are ignored.
 - Negative amounts and amounts above 999,999,999,999 throw.
 - `currency` is a code (upper or lower case) or your own currency object:
 
@@ -156,6 +158,8 @@ import { numberToWords } from "@malik7mb7/arabic-kit";
 numberToWords(0);                         // "صفر"
 numberToWords(1999);                      // "ألف وتسعمائة وتسعة وتسعون"
 numberToWords(2500000);                   // "مليونان وخمسمائة ألف"
+numberToWords(101000);                    // "مائة ألف وألف"
+numberToWords(102000);                    // "مائة ألف وألفان"
 numberToWords(21, { gender: "f" });       // "إحدى وعشرون"
 numberToWords(12, { gender: "f" });       // "اثنتا عشرة"
 numberToWords(300, { hundred: "مئة" });   // "ثلاثمئة"
@@ -330,7 +334,7 @@ Add it to your MCP client's configuration:
   "mcpServers": {
     "arabic-kit": {
       "command": "npx",
-      "args": ["-y", "--package", "@malik7mb7/arabic-kit", "arabic-kit-mcp"]
+      "args": ["-y", "--package", "github:malik7mb7/arabic-kit#v0.1.2", "arabic-kit-mcp"]
     }
   }
 }
