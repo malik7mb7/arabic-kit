@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-11
+
+### Fixed
+
+- Installing from GitHub with npm (`npm install github:malik7mb7/arabic-kit`) failed, because the GitHub archive left out `js/` and `package.json`.
+
+## [0.1.0] - 2026-12-11
+
 ### Added
 
 - Arabic text: `normalize`, `removeDiacritics`, `removeTatweel`, `toLatinDigits`, `toArabicDigits`, `searchKey`, `compare`.

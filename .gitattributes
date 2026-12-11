@@ -8,8 +8,7 @@
 *.pdf binary
 
 # Keep the Composer (PHP) package small: these are not needed to use the PHP code.
-/js export-ignore
+# js/ and package.json stay in, because `npm install github:...` uses the same archive.
 /scripts export-ignore
 /tests export-ignore
 /.github export-ignore
-/package.json export-ignore
